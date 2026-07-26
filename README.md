@@ -4,7 +4,12 @@ Terraform configuration for a private, internal-only 3-tier production architect
 
 ## Architecture
 
-See [diagrams/gcp-internal-3tier-architecture.mmd](diagrams/gcp-internal-3tier-architecture.mmd) for the GCP service mapping.
+![GCP Internal 3-Tier Architecture](diagrams/gcp-internal-3tier-architecture.png)
+
+Source files:
+- [diagrams/gcp-internal-3tier-architecture.png](diagrams/gcp-internal-3tier-architecture.png) — architecture diagram image
+- [diagrams/gcp-internal-3tier-architecture.svg](diagrams/gcp-internal-3tier-architecture.svg) — editable vector source
+- [diagrams/gcp-internal-3tier-architecture.mmd](diagrams/gcp-internal-3tier-architecture.mmd) — Mermaid source
 
 | AWS (reference) | GCP (this repo) |
 |---|---|
