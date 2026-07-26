@@ -1,0 +1,72 @@
+%% GCP Internal 3-Tier Production Architecture
+%% Render at https://mermaid.live or in any Mermaid-compatible viewer.
+
+flowchart TB
+    subgraph Corporate["Corporate Network"]
+        Users["Employees"]
+        OnPremVPN["On-Premises VPN Gateway"]
+    end
+
+    subgraph GCP["Google Cloud Platform"]
+        subgraph VPC["VPC 10.0.0.0/16 — No Public Ingress"]
+            subgraph ZoneA["Zone A"]
+                GKE_A["GKE Nodes (private)<br/>Web + App Pods"]
+            end
+            subgraph ZoneB["Zone B"]
+                GKE_B["GKE Nodes (private)<br/>Web + App Pods"]
+            end
+
+            ILB["Internal HTTP(S) Load Balancer<br/>(Regional, Private)"]
+            ProxySubnet["Proxy-Only Subnet<br/>10.0.17.0/26"]
+
+            subgraph GKE["GKE Private Cluster"]
+                WebPods["Web Tier Pods<br/>HPA 2–10"]
+                AppPods["App Tier Pods<br/>HPA 2–10"]
+            end
+
+            CloudSQL["Cloud SQL PostgreSQL<br/>REGIONAL HA<br/>Private IP Only"]
+            Peering["Private Service Connection<br/>10.0.16.0/24"]
+        end
+
+        subgraph PrivateServices["Private Google Access"]
+            AR["Artifact Registry"]
+            SM["Secret Manager"]
+            APIs["Google APIs<br/>(via private.googleapis.com)"]
+        end
+
+        HAVPN["Cloud HA VPN"]
+        NAT["Cloud NAT<br/>(controlled egress)"]
+        Router["Cloud Router + BGP"]
+    end
+
+    Users --> OnPremVPN
+    OnPremVPN <-->|"IPsec Tunnels"| HAVPN
+    HAVPN --- Router
+    Router --- VPC
+
+    OnPremVPN -->|"Corporate CIDR only"| ILB
+    ILB --> ProxySubnet
+    ILB --> WebPods
+    WebPods --> AppPods
+    AppPods -->|"TCP 5432"| CloudSQL
+    CloudSQL --- Peering
+
+    GKE_A --- GKE
+    GKE_B --- GKE
+    WebPods --- GKE_A
+    AppPods --- GKE_B
+
+    GKE -->|"Pull images"| AR
+    AppPods -->|"Workload Identity"| SM
+    GKE --> NAT
+    GKE --> APIs
+
+    classDef private fill:#e8f4fd,stroke:#1a73e8,stroke-width:2px
+    classDef data fill:#fce8e6,stroke:#d93025,stroke-width:2px
+    classDef ingress fill:#e6f4ea,stroke:#137333,stroke-width:2px
+    classDef corp fill:#fef7e0,stroke:#f9ab00,stroke-width:2px
+
+    class VPC,GKE,ProxySubnet,Peering private
+    class CloudSQL data
+    class ILB ingress
+    class Corporate,OnPremVPN corp

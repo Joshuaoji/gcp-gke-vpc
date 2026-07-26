@@ -1,0 +1,14 @@
+project_id = "your-gcp-project-id"
+region     = "us-central1"
+
+# Corporate network ranges that can reach the internal load balancer and GKE API.
+corporate_cidr_ranges = [
+  "203.0.113.0/24",
+]
+
+web_tier_image = "us-central1-docker.pkg.dev/your-gcp-project-id/prod-internal-images/web:latest"
+app_tier_image = "us-central1-docker.pkg.dev/your-gcp-project-id/prod-internal-images/app:latest"
+
+# HA VPN to corporate network (coordinate with network team).
+on_prem_vpn_gateway_ip = "198.51.100.1"
+vpn_shared_secret      = "replace-with-strong-psk"
